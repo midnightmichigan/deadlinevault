@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeadlineVault — Never miss money you're already owed</title>
+<meta name="description" content="One radar for bills, benefit renewals, settlement claims, expiring credits and unclaimed money — ranked by what missing each deadline costs you. No bank login.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="logo">⏰ DeadlineVault</p>
+    <h1>Never miss money you're already owed.</h1>
+    <p class="sub">Bills, benefit renewals, settlement claims, expiring credits, unclaimed checks — they all die on a deadline, in five different apps, letters and inboxes. DeadlineVault puts every money deadline on <strong>one radar, ranked by what missing it costs you</strong>.</p>
+    <p class="cta"><a class="btn" href="#app">Try the free radar ↓</a> <span class="note">No bank login. No account. Your data stays in your browser.</span></p>
+    <div class="stats">
+      <div><strong>9%</strong><span>median share of eligible people who file a consumer settlement claim (FTC, 149 settlements)</span></div>
+      <div><strong>40.9%</strong><span>of SNAP parents with young kids lost benefits to missed paperwork deadlines (JAMA Network Open)</span></div>
+      <div><strong>45%</strong><span>of Americans paid a bill late in the past year; 28% of late payers forgot or mixed up the date (LendingTree)</span></div>
+      <div><strong>~$70B</strong><span>unclaimed property held by states for owners who don't know it's there (NAUPA estimate)</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <section class="panel totals" aria-live="polite">
+    <div><span id="t-count">0</span><label>open deadlines</label></div>
+    <div class="hot"><span id="t-7">$0</span><label>at risk in 7 days</label></div>
+    <div><span id="t-30">$0</span><label>at risk in 30 days</label></div>
+    <div class="hot"><span id="t-over">0</span><label>overdue</label></div>
+  </section>
+
+  <section class="panel">
+    <h2>📋 Paste a notice — we extract the deadline</h2>
+    <p class="hint">Paste the letter, email or text you got. Parsing happens on your device; nothing is uploaded.</p>
+    <textarea id="paste" rows="4" placeholder="e.g. Your SNAP recertification is due January 15, 2027. Monthly benefit $612. Submit your renewal form and verification documents before the deadline."></textarea>
+    <button class="btn" id="parse-btn">Extract deadline</button>
+    <span id="parse-msg" class="hint"></span>
+  </section>
+
+  <section class="panel">
+    <h2>➕ Add a money deadline</h2>
+    <form id="add-form">
+      <label>Type <select id="f-type"></select></label>
+      <label>Title <input id="f-title" required placeholder="Consumers Energy bill"></label>
+      <label>Amount at stake $ <input id="f-amount" type="number" min="0" step="0.01" placeholder="121"></label>
+      <label>Deadline <input id="f-date" type="date" required></label>
+      <label>Next action <input id="f-action" placeholder="Pay / file / submit renewal"></label>
+      <label>Official link <input id="f-link" type="url" placeholder="https://…"></label>
+      <button class="btn" type="submit">Add to radar</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="row">
+      <h2>🎯 Your radar <small>(ranked by cost of missing)</small></h2>
+      <div>
+        <select id="filter" aria-label="Filter by type"><option value="">All types</option></select>
+        <button id="ics-btn">📅 Export calendar (.ics)</button>
+        <button id="json-btn">⬇ Backup JSON</button>
+        <button id="demo-btn">Load demo</button>
+      </div>
+    </div>
+    <ul id="list" class="list"></ul>
+    <p id="empty" class="hint">Nothing on your radar yet. Paste a notice above or load the demo.</p>
+  </section>
+
+  <section class="panel pricing">
+    <h2>Pricing</h2>
+    <div class="tiers">
+      <div><h3>Free</h3><p class="price">$0</p><ul><li>Unlimited deadlines, this device</li><li>Paste-a-notice extraction</li><li>Calendar export with 3-day + 1-day alarms</li><li>Proof checklists per type</li></ul></div>
+      <div class="featured"><h3>Family</h3><p class="price">$4<small>/mo</small></p><ul><li>Text/email nudges before deadlines</li><li>Whole household on one radar</li><li>Settlement + unclaimed-money watch for your state</li><li>Benefit renewal document vault</li></ul></div>
+      <div><h3>Founding lifetime</h3><p class="price">$19<small> once</small></p><ul><li>Everything in Family, forever</li><li>First 500 families</li><li>One saved late fee pays for it</li></ul></div>
+    </div>
+    <form id="waitlist"><label>Join the Family waitlist <input type="email" required placeholder="you@email.com"></label><button class="btn">Save my spot</button><span id="wait-msg" class="hint"></span></form>
+  </section>
+
+  <footer>
+    <p>DeadlineVault is an organizational tool, not financial, legal, or benefits advice. Always verify dates, amounts and eligibility on the official statement, portal or settlement site before acting. Never pay anyone upfront to claim unclaimed property or a settlement — official claims are free. No bank connection, no Plaid, no selling your data; the free radar stores everything locally in your browser.</p>
+  </footer>
+</main>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
