@@ -81,6 +81,23 @@
     return { type, amount, date, title: firstLine.slice(0, 80) };
   }
 
+  const REPEATS = { none: 0, monthly: 1, quarterly: 3, semiannual: 6, yearly: 12 };
+  // Next occurrence, clamping month-end (Jan 31 monthly -> Feb 28, not Mar 3).
+  function nextOccurrence(dateStr, repeat) {
+    const months = REPEATS[repeat] || 0;
+    if (!months || !dateStr) return dateStr;
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const target = new Date(Date.UTC(y, m - 1 + months, 1));
+    const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+    target.setUTCDate(Math.min(d, lastDay));
+    return target.toISOString().slice(0, 10);
+  }
+  // Completing a recurring deadline rolls it forward; it never just vanishes.
+  function completeItem(item) {
+    if (item.repeat && item.repeat !== "none") return { ...item, date: nextOccurrence(item.date, item.repeat), done: false, lastCompleted: item.date };
+    return { ...item, done: true };
+  }
+
   function toICS(items) {
     const esc = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
     const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DeadlineVault//EN"];
@@ -89,6 +106,7 @@
       lines.push("BEGIN:VEVENT", `UID:${i.id}@deadlinevault`, `DTSTART;VALUE=DATE:${d}`,
         `SUMMARY:${esc("⏰ " + i.title + (i.amount ? " — $" + i.amount : ""))}`,
         `DESCRIPTION:${esc((TYPES[i.type]?.label || "Deadline") + ". " + (i.action || "") + " " + (i.link || ""))}`,
+        ...(i.repeat && REPEATS[i.repeat] ? [`RRULE:FREQ=MONTHLY;INTERVAL=${REPEATS[i.repeat]}`] : []),
         "BEGIN:VALARM", "TRIGGER:-P3D", "ACTION:DISPLAY", "DESCRIPTION:Deadline in 3 days", "END:VALARM",
         "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:Deadline tomorrow", "END:VALARM",
         "END:VEVENT");
@@ -97,7 +115,7 @@
     return lines.join("\r\n");
   }
 
-  const api = { TYPES, daysUntil, riskScore, riskBand, totals, sortByRisk, parseNotice, toICS };
+  const api = { TYPES, REPEATS, daysUntil, riskScore, riskBand, totals, sortByRisk, parseNotice, nextOccurrence, completeItem, toICS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.DeadlineVault = api;
 })(typeof window !== "undefined" ? window : globalThis);

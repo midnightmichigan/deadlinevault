@@ -46,6 +46,7 @@
       <label>Title <input id="f-title" required placeholder="Consumers Energy bill"></label>
       <label>Amount at stake $ <input id="f-amount" type="number" min="0" step="0.01" placeholder="121"></label>
       <label>Deadline <input id="f-date" type="date" required></label>
+      <label>Repeats <select id="f-repeat"><option value="none">Once</option><option value="monthly">Monthly</option><option value="quarterly">Every 3 months</option><option value="semiannual">Every 6 months</option><option value="yearly">Yearly</option></select></label>
       <label>Next action <input id="f-action" placeholder="Pay / file / submit renewal"></label>
       <label>Official link <input id="f-link" type="url" placeholder="https://…"></label>
       <button class="btn" type="submit">Add to radar</button>
@@ -69,11 +70,11 @@
   <section class="panel pricing">
     <h2>Pricing</h2>
     <div class="tiers">
-      <div><h3>Free</h3><p class="price">$0</p><ul><li>Unlimited deadlines, this device</li><li>Paste-a-notice extraction</li><li>Calendar export with 3-day + 1-day alarms</li><li>Proof checklists per type</li></ul></div>
-      <div class="featured"><h3>Family</h3><p class="price">$4<small>/mo</small></p><ul><li>Text/email nudges before deadlines</li><li>Whole household on one radar</li><li>Settlement + unclaimed-money watch for your state</li><li>Benefit renewal document vault</li></ul></div>
-      <div><h3>Founding lifetime</h3><p class="price">$19<small> once</small></p><ul><li>Everything in Family, forever</li><li>First 500 families</li><li>One saved late fee pays for it</li></ul></div>
+      <div><h3>Free</h3><p class="price">$0</p><ul><li>Unlimited deadlines, this device</li><li>Paste-a-notice extraction</li><li>Recurring bills &amp; renewals roll forward when completed</li><li>Calendar export with 3-day + 1-day alarms</li><li>Proof checklists per type</li></ul></div>
+      <div class="featured"><h3>Family — coming soon</h3><p class="price">$4<small>/mo planned</small></p><ul><li>Not sold yet — these features are not live</li><li>Planned: text/email nudges</li><li>Planned: whole household on one radar</li><li>Planned: settlement + unclaimed-money watch</li></ul></div>
+      <div><h3>Founding lifetime</h3><p class="price">$19<small> once</small></p><ul><li>Family features included when they launch, no monthly fee after</li><li>Founding price locked; first 500 families</li><li>Supports development today — free radar stays free</li><li>One saved late fee pays for it</li></ul></div>
     </div>
-    <p class="muted">Checkout: pay $19 on Ko-fi and write “DeadlineVault founding lifetime” plus your email in the message. Access is activated manually by email, usually within 24 hours. <a href="https://ko-fi.com/dakotamccall9" target="_blank" rel="noopener">Pay $19 for DeadlineVault founding lifetime</a></p><form id="waitlist"><label>Join the Family waitlist <input type="email" required placeholder="you@email.com"></label><button class="btn">Save my spot</button><span id="wait-msg" class="hint"></span></form>
+    <p class="muted">Checkout: pay $19 on Ko-fi and write “DeadlineVault founding lifetime” plus your email in the message. Access is activated manually by email, usually within 24 hours. <a href="https://ko-fi.com/dakotamccall9" target="_blank" rel="noopener">Pay $19 for DeadlineVault founding lifetime</a></p>
   </section>
 
   <footer>

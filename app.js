@@ -16,12 +16,12 @@ for (const [k, v] of Object.entries(DV.TYPES)) {
 function demo() {
   const d = (offset) => { const x = new Date(); x.setDate(x.getDate() + offset); return x.toISOString().slice(0, 10); };
   return [
-    { id: uid(), type: "benefit", title: "SNAP recertification", amount: 612, date: d(9), action: "Submit renewal + verifications", link: "", done: false },
-    { id: uid(), type: "bill", title: "Electric bill", amount: 121, date: d(2), action: "Pay or call for extension", link: "", done: false },
+    { id: uid(), type: "benefit", title: "SNAP recertification", amount: 612, date: d(9), action: "Submit renewal + verifications", link: "", repeat: "semiannual", done: false },
+    { id: uid(), type: "bill", title: "Electric bill", amount: 121, date: d(2), action: "Pay or call for extension", link: "", repeat: "monthly", done: false },
     { id: uid(), type: "settlement", title: "Privacy settlement claim", amount: 75, date: d(1), action: "File on official settlement site", link: "", done: false },
     { id: uid(), type: "freebie", title: "Free pizza credit expires", amount: 14, date: d(6), action: "Redeem", link: "", done: false },
     { id: uid(), type: "unclaimed", title: "State unclaimed-property search", amount: 100, date: d(21), action: "Search official state site (free)", link: "", done: false },
-    { id: uid(), type: "bill", title: "Car payment", amount: 447.10, date: d(20), action: "Confirm payment posted", link: "", done: false },
+    { id: uid(), type: "bill", title: "Car payment", amount: 447.10, date: d(20), action: "Confirm payment posted", link: "", repeat: "monthly", done: false },
   ];
 }
 
@@ -42,10 +42,10 @@ function render() {
       <div class="card-head"><span>${DV.TYPES[i.type]?.icon || "⏰"} <strong>${escapeHtml(i.title)}</strong></span>
       <span class="amt">${i.amount ? money(i.amount) : ""}</span></div>
       <div class="meta">${DV.TYPES[i.type]?.label || ""} · ${i.date} · <strong>${when}</strong> · risk ${Math.max(0, DV.riskScore(i))}
-      ${i.action ? " · " + escapeHtml(i.action) : ""} ${i.link ? `· <a href="${escapeHtml(i.link)}" target="_blank" rel="noopener">official link</a>` : ""}</div>
+      ${i.repeat && i.repeat !== "none" ? " · repeats " + i.repeat : ""}${i.action ? " · " + escapeHtml(i.action) : ""} ${i.link ? `· <a href="${escapeHtml(i.link)}" target="_blank" rel="noopener">official link</a>` : ""}</div>
       <details><summary>Proof checklist</summary><ul>${checks}</ul></details>
       <div class="actions">
-        <button data-act="toggle" data-id="${i.id}">${i.done ? "Reopen" : "✓ Done"}</button>
+        <button data-act="toggle" data-id="${i.id}">${i.done ? "Reopen" : i.repeat && i.repeat !== "none" ? "✓ Done — roll to next" : "✓ Done"}</button>
         <button data-act="del" data-id="${i.id}">Delete</button>
       </div></li>`;
   }).join("");
@@ -56,7 +56,7 @@ $("add-form").addEventListener("submit", (e) => {
   e.preventDefault();
   items.push({ id: uid(), type: $("f-type").value, title: $("f-title").value.trim(),
     amount: Number($("f-amount").value) || 0, date: $("f-date").value,
-    action: $("f-action").value.trim(), link: $("f-link").value.trim(), done: false });
+    action: $("f-action").value.trim(), link: $("f-link").value.trim(), repeat: $("f-repeat").value, done: false });
   save(); render(); e.target.reset();
 });
 
@@ -72,7 +72,10 @@ $("parse-btn").addEventListener("click", () => {
 $("list").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-act]"); if (!b) return;
   const item = items.find((i) => i.id === b.dataset.id); if (!item) return;
-  if (b.dataset.act === "toggle") item.done = !item.done;
+  if (b.dataset.act === "toggle") {
+    if (item.done) item.done = false;
+    else Object.assign(item, DV.completeItem(item));
+  }
   if (b.dataset.act === "del") items = items.filter((i) => i.id !== item.id);
   save(); render();
 });
@@ -86,14 +89,6 @@ function download(name, text, type) {
 }
 $("ics-btn").addEventListener("click", () => download("deadlinevault.ics", DV.toICS(items), "text/calendar"));
 $("json-btn").addEventListener("click", () => download("deadlinevault-backup.json", JSON.stringify(items, null, 2), "application/json"));
-$("waitlist").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const list = JSON.parse(localStorage.getItem(KEY + "-waitlist") || "[]");
-  list.push(e.target.querySelector("input").value);
-  localStorage.setItem(KEY + "-waitlist", JSON.stringify(list));
-  $("wait-msg").textContent = "Saved on this device — founding spots open with Family launch.";
-  e.target.reset();
-});
 
 if (!items.length) { items = demo(); save(); }
 render();
